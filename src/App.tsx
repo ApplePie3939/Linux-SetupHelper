@@ -237,9 +237,12 @@ export default function App() {
       </a>
       <header className="site-header">
         <div className="brand">
-          <span className="brand-mark" aria-hidden="true">
-            $
-          </span>
+          <img
+            className="brand-mark"
+            src={`${import.meta.env.BASE_URL}icon.svg`}
+            alt=""
+            aria-hidden="true"
+          />
           <span>
             Linux Setup Helper<small>Ubuntu Server 24.04 LTS 専用</small>
           </span>

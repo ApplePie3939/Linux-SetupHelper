@@ -64,15 +64,28 @@ npm run build
 npm run preview
 ```
 
-`dist/`をHTTPSの静的ホスティングへ配置します。サブパス配信時はViteの`base`とmanifestのURLを配信先に合わせてください。
+本番はCloudflare Pagesで、サイトのルート（`/`）から配信します。サブパス配信はサポートしません。
 
-### nginxでの公開時の防御ヘッダー
+### Cloudflare Pagesでの公開
 
-さくらのレンタルサーバへは、生成した`dist/`の内容を配信先ディレクトリ（このアプリでは`linux-setup-helper/`）へそのまま上書きアップロードしてください。`dist/.htaccess`にCSP、HSTS、クリックジャッキング・MIMEスニッフィング対策、不要なブラウザー権限の拒否、Service Workerの更新確認、およびWeb App ManifestのContent-Typeを含めています。HTMLにもCSPを設定しており、ヘッダー設定が使えない環境での補完になります。
+CloudflareのWorkers & PagesからGitHubリポジトリを接続し、次の値を設定します。
 
-nginxを直接管理する環境では、代わりに`deployment/nginx/linux-setup-helper-location.conf`をサーバー設定（`server`ブロック）に`include`してください。`linux-setup-helper-security.conf`は、この設定から参照する共通ヘッダーです。
+| 項目               | 値               |
+| ------------------ | ---------------- |
+| Production branch  | `main`           |
+| Framework preset   | React (Vite)     |
+| Build command      | `npm run build`  |
+| Build output       | `dist`           |
+| Root directory     | リポジトリルート |
+| Environment values | 追加なし         |
 
-HSTSの`includeSubDomains`は、すべての現在・将来のサブドメインをHTTPSで提供できる場合にだけ、明示的に追加してください。共有ホスティングなどでnginx設定を変更できない場合は、ホスティング事業者のヘッダー設定機能で同等のヘッダーを設定します。
+Cloudflareのbuild環境には、`.node-version`でNode.js 24.20.0を指定しています。`public/_headers`はbuild時に`dist/_headers`へコピーされ、CSP、HSTS、クリックジャッキング・MIMEスニッフィング対策、不要なブラウザー権限の拒否、Service Workerの更新確認、およびWeb App ManifestのContent-TypeをCloudflare Pages上で設定します。
+
+初回はCloudflareが発行する`*.pages.dev`で動作を確認します。独自ドメインが決まった後、PagesプロジェクトのCustom domainsからルートホスト名を追加してください。Cloudflare Web Analyticsなどの解析機能は有効にしません。
+
+Git連携では`main`へのpushが本番デプロイになり、その他のブランチはプレビューデプロイになります。Cloudflare Pagesで本番動作を確認するまでは既存公開先を停止せず、確認後にGitHub Pagesを無効化し、旧さくら公開物を撤去してください。
+
+設定根拠はCloudflare公式の[Git integration](https://developers.cloudflare.com/pages/configuration/git-integration/)、[Build configuration](https://developers.cloudflare.com/pages/configuration/build-configuration/)、[Headers](https://developers.cloudflare.com/pages/configuration/headers/)です（最終確認: 2026-10-22）。
 
 ## 設定JSON互換性
 

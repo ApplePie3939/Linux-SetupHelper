@@ -82,12 +82,10 @@ a:focus-visible {
   letter-spacing: 0.02em;
 }
 .brand-mark {
-  display: grid;
-  place-items: center;
+  display: block;
   width: 39px;
   height: 39px;
-  border: 1px solid #8eb0a6;
-  color: #f6a865;
+  flex: none;
 }
 .brand small {
   display: block;
